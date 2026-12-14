@@ -1,12 +1,20 @@
 """Views for the authentication API."""
 
-from rest_framework import status
+from rest_framework import status, generics, permissions
 from rest_framework.views import APIView
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
-from .serializers import RegistrationSerializer
+from .serializers import RegistrationSerializer, ProfileSerializer
+from auth_app.models import UserProfile
+
+
+class IsOwnUser(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return obj == request.user
 
 
 class RegistrationView(APIView):
@@ -37,4 +45,18 @@ class LoginTokenView(ObtainAuthToken):
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
         token, created = Token.objects.get_or_create(user=user)
-        return Response({"token": token.key, "username": user.username, "email": user.email, "user_id": user.pk})
+        return Response(
+            {
+                "token": token.key,
+                "username": user.username,
+                "email": user.email,
+                "user_id": user.pk,
+            }
+        )
+
+
+class ProfileView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsAuthenticated, IsOwnUser]
+    serializer_class = ProfileSerializer
+    queryset = UserProfile.objects.all()
+    http_method_names = ["get", "patch", "options"]
