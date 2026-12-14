@@ -11,7 +11,10 @@ from auth_app.models import UserProfile
 
 
 class IsOwnUser(permissions.BasePermission):
+    """Allow users to modify only their own profile."""
+
     def has_object_permission(self, request, view, obj):
+        """Allow safe requests or changes made by the object's owner."""
         if request.method in permissions.SAFE_METHODS:
             return True
         return obj == request.user
@@ -38,7 +41,10 @@ class RegistrationView(APIView):
 
 
 class LoginTokenView(ObtainAuthToken):
+    """Authenticate users and return an authentication token."""
+
     def post(self, request, *args, **kwargs):
+        """Validate credentials and return the user's token and details."""
         serializer = self.serializer_class(
             data=request.data, context={"request": request}
         )
@@ -56,6 +62,8 @@ class LoginTokenView(ObtainAuthToken):
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):
+    """Retrieve or partially update the authenticated user's profile."""
+
     permission_classes = [IsAuthenticated, IsOwnUser]
     serializer_class = ProfileSerializer
     queryset = UserProfile.objects.all()

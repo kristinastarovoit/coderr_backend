@@ -31,6 +31,8 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    """Serialize profile details and expose read-only account metadata."""
+
     user = serializers.IntegerField(source="id", read_only=True)
     created_at = serializers.DateTimeField(source="date_joined", read_only=True)
 
