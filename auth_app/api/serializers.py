@@ -1,8 +1,12 @@
+"""Serializers for authentication API data."""
+
 from rest_framework import serializers
 from auth_app.models import UserProfile
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
+    """Validate registration data and create user accounts."""
+
     repeated_password = serializers.CharField(write_only=True)
 
     class Meta:
@@ -11,6 +15,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         extra_kwargs = {"password": {"write_only": True}}
 
     def create(self, validated_data):
+        """Create a user account from validated registration data."""
         validated_data.pop("repeated_password")
         return UserProfile.objects.create_user(**validated_data)
 

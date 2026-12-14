@@ -1,16 +1,21 @@
+"""Views for the authentication API."""
+
 from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
-from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
+from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
 from .serializers import RegistrationSerializer
 
 
-# Create your views here.
 class RegistrationView(APIView):
+    """Create user accounts and issue authentication tokens."""
+
     permission_classes = [AllowAny]
 
     def post(self, request):
+        """Validate registration data and return the new account details."""
         serializer = RegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         saved_account = serializer.save()
@@ -22,3 +27,5 @@ class RegistrationView(APIView):
             "user_id": saved_account.id
         }
         return Response(data, status=status.HTTP_201_CREATED)
+
+
