@@ -59,6 +59,8 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class CustomerProfileSerializer(ProfileSerializer):
+    """Serialize the public profile fields for customer accounts."""
+
     uploaded_at = serializers.DateTimeField(source="date_joined", read_only=True)
 
     class Meta:
@@ -75,6 +77,7 @@ class CustomerProfileSerializer(ProfileSerializer):
 
 
 class BusinessProfileSerializer(ProfileSerializer):
+    """Serialize the public profile fields for business accounts."""
 
     class Meta:
         model = UserProfile

@@ -73,10 +73,14 @@ class ProfileView(generics.RetrieveUpdateAPIView):
 
 
 class BusinessProfilesView(generics.ListAPIView):
+    """List profiles belonging to business accounts."""
+
     serializer_class = BusinessProfileSerializer
     queryset = UserProfile.objects.filter(type="business")
 
 
 class CustomerProfilesView(generics.ListAPIView):
+    """List profiles belonging to customer accounts."""
+
     serializer_class = CustomerProfileSerializer
     queryset = UserProfile.objects.filter(type="customer")
