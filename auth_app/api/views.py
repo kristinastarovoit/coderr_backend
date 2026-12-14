@@ -6,8 +6,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
-from .serializers import RegistrationSerializer, ProfileSerializer
+from .serializers import RegistrationSerializer, ProfileSerializer, CustomerProfileSerializer, BusinessProfileSerializer
 from auth_app.models import UserProfile
+
+# AUSLAGERN:
 
 
 class IsOwnUser(permissions.BasePermission):
@@ -68,3 +70,13 @@ class ProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = ProfileSerializer
     queryset = UserProfile.objects.all()
     http_method_names = ["get", "patch", "options"]
+
+
+class BusinessProfilesView(generics.ListAPIView):
+    serializer_class = BusinessProfileSerializer
+    queryset = UserProfile.objects.filter(type="business")
+
+
+class CustomerProfilesView(generics.ListAPIView):
+    serializer_class = CustomerProfileSerializer
+    queryset = UserProfile.objects.filter(type="customer")
