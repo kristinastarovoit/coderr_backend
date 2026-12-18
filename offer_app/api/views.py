@@ -1,20 +1,37 @@
+"""API views for offers and offer details."""
+
 from django.db.models import Min
-from rest_framework import generics, filters
+from rest_framework import filters, generics
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
+from rest_framework.permissions import (
+    SAFE_METHODS,
+    BasePermission,
+    IsAuthenticated,
+)
+
 from offer_app.models import Offer, OfferDetail
-from .serializers import OfferSerializer, PostDetailSerializer, OfferDetailSerializer
+
 from .pagination import OffersSetPagination
+from .serializers import (
+    OfferDetailSerializer,
+    OfferSerializer,
+    PostDetailSerializer,
+)
 
 
 class ReadOnlyOrIsBusiness(BasePermission):
+    """Allow read access to everyone and writes to business users."""
+
     def has_permission(self, request, view):
+        """Return whether the request has permission to proceed."""
         if request.method in SAFE_METHODS:
             return True
         return request.user.is_authenticated and request.user.type == "business"
 
 
 class OfferView(generics.ListCreateAPIView):
+    """List offers or create an offer with all of its details."""
+
     queryset = Offer.objects.annotate(
         min_price=Min("details__price"),
         min_delivery_time=Min("details__delivery_time_in_days"),
@@ -27,6 +44,7 @@ class OfferView(generics.ListCreateAPIView):
     ordering = ["min_price"]
 
     def get_queryset(self):
+        """Apply request filters and return the matching offer queryset."""
         queryset = super().get_queryset()
 
         creator_id = self.request.query_params.get("creator_id")
@@ -55,15 +73,22 @@ class OfferView(generics.ListCreateAPIView):
         return queryset
 
     def get_serializer_class(self):
+        """Use the creation serializer for POST requests."""
         if self.request.method == "POST":
             return PostDetailSerializer
         return OfferSerializer
 
     def perform_create(self, serializer):
+        """Associate a newly created offer with the authenticated user."""
         serializer.save(user=self.request.user)
 
 
 class SingleOfferDetailView(generics.RetrieveAPIView):
+    """Retrieve a single offer detail."""
+
     serializer_class = OfferDetailSerializer
     permission_classes = [IsAuthenticated]
     queryset = OfferDetail.objects.all()
+
+
+    
