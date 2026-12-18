@@ -1,8 +1,8 @@
 from django.db.models import Min
 from rest_framework import generics
-from rest_framework.permissions import BasePermission, SAFE_METHODS
-from offer_app.models import Offer
-from .serializers import OfferSerializer, PostDetailSerializer
+from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAuthenticated
+from offer_app.models import Offer, OfferDetail
+from .serializers import OfferSerializer, PostDetailSerializer, OfferDetailSerializer
 
 class ReadOnlyOrIsBusiness(BasePermission):
     def has_permission(self, request, view):
@@ -26,3 +26,8 @@ class OfferView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+class SingleOfferDetailView(generics.RetrieveAPIView):
+    serializer_class = OfferDetailSerializer
+    permission_classes = [IsAuthenticated]
+    queryset = OfferDetail.objects.all()
