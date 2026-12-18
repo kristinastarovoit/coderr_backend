@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "auth_app",
     "corsheaders",
     "rest_framework.authtoken",
+    "offer_app"
 ]
 
 MIDDLEWARE = [
