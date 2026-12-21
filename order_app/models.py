@@ -1,9 +1,13 @@
+"""Database models for customer orders."""
+
 from django.conf import settings
 from django.db import models
 from offer_app.models import OfferDetail
 
 
 class Order(models.Model):
+    """Represent an order based on an offer detail."""
+
     customer_user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="customer_orders", on_delete=models.CASCADE)
     business_user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="business_orders", on_delete=models.CASCADE)
     title = models.CharField(max_length=100)
@@ -34,4 +38,5 @@ class Order(models.Model):
 
 
     def __str__(self):
+        """Return the order title for its string representation."""
         return self.title

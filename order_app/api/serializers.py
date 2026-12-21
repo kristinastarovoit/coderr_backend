@@ -1,4 +1,5 @@
-# für get und post und patch gleich
+"""Serializers for order API data."""
+
 from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from order_app.models import Order
@@ -6,6 +7,8 @@ from offer_app.models import OfferDetail
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    """Serialize order data and create orders from offer details."""
+
     offer_detail_id = serializers.IntegerField(write_only=True)
 
     class Meta:
@@ -40,6 +43,7 @@ class OrderSerializer(serializers.ModelSerializer):
         ]
 
     def create(self, validated_data):
+            """Create an order using the selected offer detail's values."""
         detail_id = validated_data.pop("offer_detail_id")
         try:
             offer_detail = OfferDetail.objects.get(pk=detail_id)

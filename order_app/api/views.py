@@ -1,19 +1,28 @@
+"""API views for customer orders."""
+
 from django.db.models import Q
 from rest_framework import generics, permissions
 from rest_framework.permissions import IsAuthenticated
 from .serializers import OrderSerializer
 from order_app.models import Order
 
+
 class ReadOnlyOrIsCustomer(permissions.BasePermission):
+    """Allow safe requests and restrict writes to customer accounts."""
+
     def has_permission(self, request, view):
+        """Allow safe requests or writes from customer accounts."""
         if request.method in permissions.SAFE_METHODS:
             return True
         return request.user.type == "customer"
 
 
 class OrderView(generics.ListCreateAPIView):
+    """List the current user's orders or create a new order."""
+
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated, ReadOnlyOrIsCustomer]
 
     def get_queryset(self):
+        """Return orders where the current user is either party."""
         return Order.objects.filter(Q(customer_user=self.request.user) |  Q(business_user=self.request.user))
