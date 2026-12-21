@@ -18,7 +18,10 @@ class ReadOnlyOrIsCustomer(permissions.BasePermission):
 
 
 class IsOrderBusinessUser(permissions.BasePermission):
+    """Allow access only to the business user assigned to an order."""
+
     def has_object_permission(self, request, view, obj):
+        """Check whether the current user owns the business side of the order."""
         return obj.business_user == request.user
 
 
@@ -36,6 +39,8 @@ class OrderView(generics.ListCreateAPIView):
 
 
 class PatchOrderView(generics.UpdateAPIView):
+    """Allow the assigned business user to update an order's status."""
+
     serializer_class = PatchOrderSerializer
     permission_classes = [IsOrderBusinessUser]
     queryset = Order.objects.all()

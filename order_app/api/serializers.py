@@ -65,6 +65,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class PatchOrderSerializer(OrderSerializer):
+    """Serialize order updates that may change only the status."""
+
     class Meta:
         model = Order
         fields = [
@@ -95,6 +97,7 @@ class PatchOrderSerializer(OrderSerializer):
         ]
 
     def validate(self, attrs):
+        """Reject update payloads containing fields other than status."""
         for field in self.initial_data:
             if field != "status":
                 raise serializers.ValidationError("Only status can be updated.")
