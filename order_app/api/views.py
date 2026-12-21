@@ -1,10 +1,14 @@
 """API views for customer orders."""
 
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from .serializers import OrderSerializer, PatchOrderSerializer
 from order_app.models import Order
+from auth_app.models import UserProfile
 
 
 class ReadOnlyOrIsCustomer(permissions.BasePermission):
@@ -45,3 +49,25 @@ class PatchOrderView(generics.UpdateAPIView):
     permission_classes = [IsOrderBusinessUser]
     queryset = Order.objects.all()
     http_method_names = ["patch", "options"]
+
+
+class OrderCountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, business_user_id):
+        get_object_or_404(UserProfile, pk=business_user_id, type="business")
+        count = Order.objects.filter(
+            business_user_id=business_user_id, status="in_progress"
+        ).count()
+        return Response({"order_count": count})
+
+
+class CompletedOrderCountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, business_user_id):
+        get_object_or_404(UserProfile, pk=business_user_id, type="business")
+        count = Order.objects.filter(
+            business_user_id=business_user_id, status="completed"
+        ).count()
+        return Response({"completed_order_count": count})
