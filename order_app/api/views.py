@@ -3,7 +3,7 @@
 from django.db.models import Q
 from rest_framework import generics, permissions
 from rest_framework.permissions import IsAuthenticated
-from .serializers import OrderSerializer
+from .serializers import OrderSerializer, PatchOrderSerializer
 from order_app.models import Order
 
 
@@ -17,6 +17,11 @@ class ReadOnlyOrIsCustomer(permissions.BasePermission):
         return request.user.type == "customer"
 
 
+class IsOrderBusinessUser(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return obj.business_user == request.user
+
+
 class OrderView(generics.ListCreateAPIView):
     """List the current user's orders or create a new order."""
 
@@ -25,4 +30,13 @@ class OrderView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         """Return orders where the current user is either party."""
-        return Order.objects.filter(Q(customer_user=self.request.user) |  Q(business_user=self.request.user))
+        return Order.objects.filter(
+            Q(customer_user=self.request.user) | Q(business_user=self.request.user)
+        )
+
+
+class PatchOrderView(generics.UpdateAPIView):
+    serializer_class = PatchOrderSerializer
+    permission_classes = [IsOrderBusinessUser]
+    queryset = Order.objects.all()
+    http_method_names = ["patch", "options"]
