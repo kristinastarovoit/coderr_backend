@@ -1,25 +1,19 @@
 """Views for the authentication API."""
 
-from rest_framework import status, generics, permissions
+from rest_framework import status, generics
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
-from .serializers import RegistrationSerializer, ProfileSerializer, CustomerProfileSerializer, BusinessProfileSerializer
+from .serializers import (
+    RegistrationSerializer,
+    ProfileSerializer,
+    CustomerProfileSerializer,
+    BusinessProfileSerializer,
+)
 from auth_app.models import UserProfile
-
-# AUSLAGERN:
-
-
-class IsOwnUser(permissions.BasePermission):
-    """Allow users to modify only their own profile."""
-
-    def has_object_permission(self, request, view, obj):
-        """Allow safe requests or changes made by the object's owner."""
-        if request.method in permissions.SAFE_METHODS:
-            return True
-        return obj == request.user
+from .permissions import IsOwnUser
 
 
 class RegistrationView(APIView):

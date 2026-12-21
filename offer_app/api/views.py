@@ -3,11 +3,7 @@
 from django.db.models import Min
 from rest_framework import filters, generics
 from rest_framework.exceptions import ValidationError
-from rest_framework.permissions import (
-    SAFE_METHODS,
-    BasePermission,
-    IsAuthenticated,
-)
+from rest_framework.permissions import (IsAuthenticated)
 
 from offer_app.models import Offer, OfferDetail
 
@@ -19,26 +15,7 @@ from .serializers import (
     RetrieveSingleOfferSerializer,
     PatchSingleOfferSerializer,
 )
-
-
-class ReadOnlyOrIsBusiness(BasePermission):
-    """Allow read access to everyone and writes to business users."""
-
-    def has_permission(self, request, view):
-        """Return whether the request has permission to proceed."""
-        if request.method in SAFE_METHODS:
-            return True
-        return request.user.is_authenticated and request.user.type == "business"
-
-
-class IsOwner(BasePermission):
-    """Allow read access to everyone and writes only to the object owner."""
-
-    def has_object_permission(self, request, view, obj):
-        """Allow safe requests or changes made by the object's owner."""
-        if request.method in SAFE_METHODS:
-            return True
-        return obj.user == request.user
+from .permissions import ReadOnlyOrIsBusiness, IsOwner
 
 
 class OfferView(generics.ListCreateAPIView):
