@@ -32,7 +32,10 @@ class ReadOnlyOrIsBusiness(BasePermission):
 
 
 class IsOwner(BasePermission):
+    """Allow read access to everyone and writes only to the object owner."""
+
     def has_object_permission(self, request, view, obj):
+        """Allow safe requests or changes made by the object's owner."""
         if request.method in SAFE_METHODS:
             return True
         return obj.user == request.user
@@ -101,6 +104,8 @@ class SingleOfferDetailView(generics.RetrieveAPIView):
 
 
 class SingleOfferView(generics.RetrieveUpdateDestroyAPIView):
+    """Retrieve, update, or delete one offer."""
+
     serializer_class = RetrieveSingleOfferSerializer
     queryset = Offer.objects.annotate(
         min_price=Min("details__price"),
@@ -110,6 +115,7 @@ class SingleOfferView(generics.RetrieveUpdateDestroyAPIView):
     http_method_names = ["get", "patch", "delete", "options"]
 
     def get_serializer_class(self):
+        """Use the update serializer for PATCH requests."""
         if self.request.method == "PATCH":
             return PatchSingleOfferSerializer
         return RetrieveSingleOfferSerializer

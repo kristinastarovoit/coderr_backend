@@ -92,6 +92,8 @@ class PostDetailSerializer(serializers.ModelSerializer):
 
 
 class RetrieveSingleOfferSerializer(OfferSerializer):
+    """Serialize a single offer without nested creator details."""
+
     user_details = None
 
     class Meta:
@@ -111,6 +113,8 @@ class RetrieveSingleOfferSerializer(OfferSerializer):
 
 
 class PatchSingleOfferSerializer(serializers.ModelSerializer):
+    """Update an existing offer and its package details."""
+
     details = OfferDetailSerializer(many=True)
 
     class Meta:
@@ -118,12 +122,14 @@ class PatchSingleOfferSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "image", "description", "details"]
 
     def validate_details(self, value):
+        """Require every package update to identify its offer type."""
         for detail in value:
             if "offer_type" not in detail:
                 raise serializers.ValidationError("Each detail needs an offer_type.")
         return value
 
     def update(self, instance, validated_data):
+        """Update the offer fields and its existing package details."""
         details_data = validated_data.pop("details")
         instance.title = validated_data.get("title", instance.title)
         instance.image = validated_data.get("image", instance.image)
