@@ -52,9 +52,12 @@ class PatchOrderView(generics.UpdateAPIView):
 
 
 class OrderCountView(APIView):
+    """Return the number of in-progress orders for a business user."""
+
     permission_classes = [IsAuthenticated]
 
     def get(self, request, business_user_id):
+        """Validate the business profile and return its active order count."""
         get_object_or_404(UserProfile, pk=business_user_id, type="business")
         count = Order.objects.filter(
             business_user_id=business_user_id, status="in_progress"
@@ -63,9 +66,12 @@ class OrderCountView(APIView):
 
 
 class CompletedOrderCountView(APIView):
+    """Return the number of completed orders for a business user."""
+
     permission_classes = [IsAuthenticated]
 
     def get(self, request, business_user_id):
+        """Validate the business profile and return its completed order count."""
         get_object_or_404(UserProfile, pk=business_user_id, type="business")
         count = Order.objects.filter(
             business_user_id=business_user_id, status="completed"
