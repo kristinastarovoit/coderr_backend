@@ -43,7 +43,7 @@ class OrderSerializer(serializers.ModelSerializer):
         ]
 
     def create(self, validated_data):
-            """Create an order using the selected offer detail's values."""
+        """Create an order using the selected offer detail's values."""
         detail_id = validated_data.pop("offer_detail_id")
         try:
             offer_detail = OfferDetail.objects.get(pk=detail_id)
