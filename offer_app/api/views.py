@@ -16,6 +16,8 @@ from .serializers import (
     OfferDetailSerializer,
     OfferSerializer,
     PostDetailSerializer,
+    RetrieveSingleOfferSerializer,
+    PatchSingleOfferSerializer,
 )
 
 
@@ -27,6 +29,13 @@ class ReadOnlyOrIsBusiness(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         return request.user.is_authenticated and request.user.type == "business"
+
+
+class IsOwner(BasePermission):
+    def has_object_permission(self, request, view, obj):
+        if request.method in SAFE_METHODS:
+            return True
+        return obj.user == request.user
 
 
 class OfferView(generics.ListCreateAPIView):
@@ -91,4 +100,16 @@ class SingleOfferDetailView(generics.RetrieveAPIView):
     queryset = OfferDetail.objects.all()
 
 
-    
+class SingleOfferView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = RetrieveSingleOfferSerializer
+    queryset = Offer.objects.annotate(
+        min_price=Min("details__price"),
+        min_delivery_time=Min("details__delivery_time_in_days"),
+    )
+    permission_classes = [IsAuthenticated, IsOwner]
+    http_method_names = ["get", "patch", "delete", "options"]
+
+    def get_serializer_class(self):
+        if self.request.method == "PATCH":
+            return PatchSingleOfferSerializer
+        return RetrieveSingleOfferSerializer

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from .views import OfferView, SingleOfferDetailView
+from .views import OfferView, SingleOfferDetailView, SingleOfferView
 
 urlpatterns = [
     path("offers/", OfferView.as_view()),
@@ -11,4 +11,8 @@ urlpatterns = [
         SingleOfferDetailView.as_view(),
         name="offerdetail",
     ),
+    path(
+        "offers/<int:pk>/",
+        SingleOfferView.as_view()
+    )
 ]
