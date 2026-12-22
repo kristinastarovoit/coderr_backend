@@ -1,6 +1,6 @@
 """API views for reviews."""
 
-from rest_framework import filters, generics, permissions, mixins
+from rest_framework import filters, generics, permissions
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 
@@ -19,7 +19,10 @@ class ReadOnlyOrIsCustomer(permissions.BasePermission):
 
 
 class IsReviewer(permissions.BasePermission):
+    """Allow object access only to the user who created the review."""
+
     def has_object_permission(self, request, view, obj):
+        """Check whether the request user owns the review object."""
         return obj.reviewer == request.user
 
 
@@ -59,6 +62,8 @@ class ReviewView(generics.ListCreateAPIView):
 
 
 class PatchDeleteReviewView(generics.RetrieveUpdateDestroyAPIView):
+    """Allow reviewers to update or delete their own reviews."""
+
     serializer_class = PatchReviewSerializer
     queryset = Review.objects.all()
     permission_classes = [IsAuthenticated, IsReviewer]

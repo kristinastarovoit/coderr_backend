@@ -42,6 +42,8 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class PatchReviewSerializer(ReviewSerializer):
+    """Serialize review updates restricted to editable content fields."""
+
     class Meta(ReviewSerializer.Meta):
         read_only_fields = [
             "id",
@@ -52,6 +54,7 @@ class PatchReviewSerializer(ReviewSerializer):
         ]
 
     def validate(self, attrs):
+        """Allow updates only for rating and description."""
         for field in self.initial_data:
             if field not in ("rating", "description"):
                 raise serializers.ValidationError(
