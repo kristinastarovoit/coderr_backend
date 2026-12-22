@@ -2,31 +2,14 @@
 
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, permissions
+from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .serializers import OrderSerializer, PatchOrderSerializer
+from .permissions import IsOrderBusinessUser, ReadOnlyOrIsCustomer
 from order_app.models import Order
 from auth_app.models import UserProfile
-
-
-class ReadOnlyOrIsCustomer(permissions.BasePermission):
-    """Allow safe requests and restrict writes to customer accounts."""
-
-    def has_permission(self, request, view):
-        """Allow safe requests or writes from customer accounts."""
-        if request.method in permissions.SAFE_METHODS:
-            return True
-        return request.user.type == "customer"
-
-
-class IsOrderBusinessUser(permissions.BasePermission):
-    """Allow access only to the business user assigned to an order."""
-
-    def has_object_permission(self, request, view, obj):
-        """Check whether the current user owns the business side of the order."""
-        return obj.business_user == request.user
 
 
 class OrderView(generics.ListCreateAPIView):
