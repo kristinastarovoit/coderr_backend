@@ -24,14 +24,14 @@ class ReviewView(generics.ListCreateAPIView):
         queryset = super().get_queryset()
 
         business_user_id = self.request.query_params.get("business_user_id")
-        if business_user_id is not None:
+        if business_user_id:
             try:
                 queryset = queryset.filter(business_user_id=int(business_user_id))
             except ValueError:
                 raise ValidationError({"business_user_id": "Must be an integer."})
 
         reviewer_id = self.request.query_params.get("reviewer_id")
-        if reviewer_id is not None:
+        if reviewer_id:
             try:
                 queryset = queryset.filter(reviewer_id=int(reviewer_id))
             except ValueError:

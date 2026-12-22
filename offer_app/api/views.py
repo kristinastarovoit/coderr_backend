@@ -37,21 +37,21 @@ class OfferView(generics.ListCreateAPIView):
         queryset = super().get_queryset()
 
         creator_id = self.request.query_params.get("creator_id")
-        if creator_id is not None:
+        if creator_id:
             try:
                 queryset = queryset.filter(user_id=int(creator_id))
             except ValueError:
                 raise ValidationError({"creator_id": "Must be an integer."})
 
         min_price = self.request.query_params.get("min_price")
-        if min_price is not None:
+        if min_price:
             try:
                 queryset = queryset.filter(min_price__gte=float(min_price))
             except ValueError:
                 raise ValidationError({"min_price": "Must be a float."})
 
         max_delivery_time = self.request.query_params.get("max_delivery_time")
-        if max_delivery_time is not None:
+        if max_delivery_time:
             try:
                 queryset = queryset.filter(
                     min_delivery_time__lte=int(max_delivery_time)
