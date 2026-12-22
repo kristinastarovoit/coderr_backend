@@ -1,4 +1,7 @@
+"""URL routes for the review API."""
+
 from django.urls import path
+
 from .views import ReviewView
 
 urlpatterns = [

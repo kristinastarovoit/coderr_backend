@@ -1,8 +1,13 @@
+"""Serializers for review API resources."""
+
 from rest_framework import serializers
+
 from review_app.models import Review
 
 
 class ReviewSerializer(serializers.ModelSerializer):
+    """Serialize reviews and validate their submitted values."""
+
     class Meta:
         model = Review
         fields = [
@@ -17,6 +22,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "reviewer", "created_at", "updated_at"]
 
     def validate_business_user(self, value):
+        """Require the reviewed account to be a business user."""
         if value.type != "business":
             raise serializers.ValidationError(
                 "Reviews are only allowed for business users."
@@ -24,6 +30,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        """Prevent an authenticated customer from reviewing twice."""
         reviewer = self.context["request"].user
         if Review.objects.filter(
             business_user=attrs["business_user"], reviewer=reviewer
