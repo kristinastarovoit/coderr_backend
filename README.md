@@ -17,7 +17,7 @@ Windows:
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-Copy-Item .example.env .env
+Copy-Item .env.template .env
 python manage.py migrate
 ```
 
@@ -27,7 +27,7 @@ MacOS/Linux:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-cp .example.env .env
+cp .env.template .env
 python manage.py migrate
 ```
 
