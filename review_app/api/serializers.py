@@ -39,3 +39,22 @@ class ReviewSerializer(serializers.ModelSerializer):
                 "You already reviewed this business user."
             )
         return attrs
+
+
+class PatchReviewSerializer(ReviewSerializer):
+    class Meta(ReviewSerializer.Meta):
+        read_only_fields = [
+            "id",
+            "business_user",
+            "reviewer",
+            "created_at",
+            "updated_at",
+        ]
+
+    def validate(self, attrs):
+        for field in self.initial_data:
+            if field not in ("rating", "description"):
+                raise serializers.ValidationError(
+                    "Only rating and description can be updated."
+                )
+        return attrs

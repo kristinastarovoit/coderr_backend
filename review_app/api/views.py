@@ -1,10 +1,10 @@
 """API views for reviews."""
 
-from rest_framework import filters, generics, permissions
+from rest_framework import filters, generics, permissions, mixins
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 
-from .serializers import ReviewSerializer
+from .serializers import ReviewSerializer, PatchReviewSerializer
 from review_app.models import Review
 
 
@@ -16,6 +16,11 @@ class ReadOnlyOrIsCustomer(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         return request.user.is_authenticated and request.user.type == "customer"
+
+
+class IsReviewer(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return obj.reviewer == request.user
 
 
 class ReviewView(generics.ListCreateAPIView):
@@ -52,3 +57,9 @@ class ReviewView(generics.ListCreateAPIView):
         """Associate a newly created review with the authenticated reviewer."""
         serializer.save(reviewer=self.request.user)
 
+
+class PatchDeleteReviewView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = PatchReviewSerializer
+    queryset = Review.objects.all()
+    permission_classes = [IsAuthenticated, IsReviewer]
+    http_method_names = ["patch", "delete", "options"]
