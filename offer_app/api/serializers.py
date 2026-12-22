@@ -72,7 +72,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Offer
-        fields = ["title", "image", "description", "details"]
+        fields = ["id", "title", "image", "description", "details"]
 
     def create(self, validated_data):
         """Create the offer and each nested offer detail."""
